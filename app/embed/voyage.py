@@ -29,14 +29,14 @@ def _chunks(items: list, size: int = config.EMBED_BATCH_SIZE):
         yield items[i : i + size]
 
 
-def _embed_batch(texts: list[str], *, max_retries: int = 6):
-    """Embed one batch, backing off 60s on a rate-limit error (unpaid tiers)."""
+def _embed_batch(texts: list[str], *, input_type: str = "document", max_retries: int = 6):
+    """Embed one batch, backing off on a rate-limit error (unpaid tiers)."""
     for attempt in range(max_retries):
         try:
-            return _vo().embed(texts, model=config.EMBED_MODEL, input_type="document")
+            return _vo().embed(texts, model=config.EMBED_MODEL, input_type=input_type)
         except Exception as exc:  # noqa: BLE001
             if "RateLimit" in type(exc).__name__ and attempt < max_retries - 1:
-                time.sleep(60)
+                time.sleep(21)  # unpaid tier is ~3 req/min
                 continue
             raise
 
@@ -57,15 +57,17 @@ def embed_documents(
     for i, batch in enumerate(_chunks(texts, batch_size)):
         if i and interval:
             time.sleep(interval)
-        result = _vo().embed(batch, model=config.EMBED_MODEL, input_type="document")
-        out.extend(result.embeddings)
+        out.extend(_embed_batch(batch).embeddings)
     return out
 
 
 def embed_query(text: str) -> list[float]:
-    """Embed a user query with input_type='query' (same model as documents)."""
-    result = _vo().embed([text], model=config.EMBED_MODEL, input_type="query")
-    return result.embeddings[0]
+    """Embed a user query with input_type='query' (same model as documents).
+
+    Backs off and retries on rate-limit errors so query-time calls (eval, API)
+    don't crash on the unpaid tier.
+    """
+    return _embed_batch([text], input_type="query").embeddings[0]
 
 
 def sync_embeddings(
