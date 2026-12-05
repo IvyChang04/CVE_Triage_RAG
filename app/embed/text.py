@@ -73,3 +73,41 @@ def build_technique_embed_text(
         lines.append("Platforms: " + ", ".join(plat))
     lines.append(_strip_citations(description))
     return "\n".join(line for line in lines if line)
+
+
+def _cwe_labels(ids: Iterable[str], cwe_names: Optional[dict]) -> list[str]:
+    """Turn CWE IDs into "CWE-502 Deserialization..." labels, falling back to the
+    bare ID when the name is unknown."""
+    cwe_names = cwe_names or {}
+    labels = []
+    for cid in {clean(c) for c in (ids or []) if clean(c)}:
+        name = cwe_names.get(cid)
+        labels.append(f"{cid} {name}" if name else cid)
+    return labels
+
+
+def build_embed_text_from_doc(doc: dict, cwe_names: Optional[dict] = None) -> str:
+    """Build embed_text from a stored Mongo document, dispatching on doc_type.
+
+    For CVEs, weaknesses are the union of KEV `cwe` and NVD `nvd_cwe`, resolved to
+    names via the CWE lookup. build_cve_embed_text sorts them, so order in doesn't
+    matter -- the output stays deterministic.
+    """
+    doc_type = doc.get("doc_type")
+    if doc_type == "cve":
+        cwe_ids = list(doc.get("cwe") or []) + list(doc.get("nvd_cwe") or [])
+        return build_cve_embed_text(
+            vendor=doc.get("vendor"),
+            product=doc.get("product"),
+            vulnerability_name=doc.get("vulnerability_name"),
+            description=doc.get("description"),
+            cwe_names=_cwe_labels(cwe_ids, cwe_names),
+        )
+    if doc_type == "technique":
+        return build_technique_embed_text(
+            name=doc.get("name"),
+            tactics=doc.get("tactics"),
+            platforms=doc.get("platforms"),
+            description=doc.get("description"),
+        )
+    raise ValueError(f"unknown doc_type: {doc_type!r}")
