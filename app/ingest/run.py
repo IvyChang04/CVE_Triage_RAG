@@ -20,7 +20,15 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.source == "kev":
-        raise NotImplementedError("Phase 1/2: run KEV + NVD ingest")
+        from app.ingest.kev import load_kev
+
+        summary = load_kev()
+        print(
+            f"KEV catalog {summary['catalog_version']}: "
+            f"{summary['total']} entries, {summary['upserted']} new, "
+            f"{summary['matched']} updated, {summary['skipped']} skipped"
+        )
+        # NVD enrichment runs next (Phase 2): fill full description, CVSS, severity.
     elif args.source == "attack":
         raise NotImplementedError("Phase 3: run ATT&CK ingest")
 
