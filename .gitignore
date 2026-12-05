@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Data downloads (fetched at runtime, not committed)
+data/*.json
+data/*.csv
+!data/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

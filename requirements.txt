@@ -1,0 +1,14 @@
+# Python 3.12
+# Core
+pymongo==4.10.1
+voyageai==0.3.2
+anthropic==0.40.0
+python-dotenv==1.0.1
+requests==2.32.3
+
+# API
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+
+# Dev / test
+pytest==8.3.4

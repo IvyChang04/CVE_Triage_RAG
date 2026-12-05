@@ -1,0 +1,6 @@
+{"question": "CVE-2021-44228", "expected_ids": ["CVE-2021-44228"], "type": "exact"}
+{"question": "Log4j JNDI lookup remote code execution", "expected_ids": ["CVE-2021-44228"], "type": "fuzzy"}
+{"question": "SMB vulnerability used by WannaCry", "expected_ids": ["CVE-2017-0144"], "type": "fuzzy"}
+{"question": "OpenSSL bug that leaks server memory", "expected_ids": ["CVE-2014-0160"], "type": "fuzzy"}
+{"question": "Citrix NetScaler session token leak", "expected_ids": ["CVE-2023-4966"], "type": "mixed"}
+{"question": "Suspicious PowerShell spawned by Office", "expected_ids": ["T1059.001"], "type": "cross-type"}
