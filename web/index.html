@@ -19,11 +19,12 @@
     <section class="controls">
       <label class="field">
         <span>API endpoint <small>(leave blank for demo/sample mode)</small></span>
-        <input id="apiUrl" type="url" placeholder="https://your-cloud-run-url" autocomplete="off" />
+        <input id="apiUrl" type="url" placeholder="https://your-cloud-run-url" autocomplete="off"
+               value="https://cve-triage-api-rpwuzx5hka-uc.a.run.app" />
       </label>
       <label class="checkbox">
-        <input id="demoMode" type="checkbox" />
-        <span>Demo mode — use precomputed sample results</span>
+        <input id="demoMode" type="checkbox" checked />
+        <span>Demo mode — use precomputed sample results (uncheck to query the live API)</span>
       </label>
     </section>
 

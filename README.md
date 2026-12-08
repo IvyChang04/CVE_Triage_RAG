@@ -10,6 +10,9 @@ The project is built to **measure that each retrieval layer helps**: a 40-questi
 set reports recall@5, recall@40, and MRR for vector-only, keyword-only, hybrid, and
 hybrid+rerank.
 
+**Live API:** `https://cve-triage-api-rpwuzx5hka-uc.a.run.app` (FastAPI on Cloud Run,
+scales to zero) — e.g. `GET /health`, or `POST /triage` with `{"query": "..."}`.
+
 > This product uses data from the NVD API but is not endorsed or certified by the NVD.
 > ATT&CK® and CWE™ are trademarks of The MITRE Corporation.
 
