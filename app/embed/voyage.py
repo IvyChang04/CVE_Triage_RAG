@@ -6,6 +6,7 @@ input_type: "document" for records, "query" for user questions.
 from __future__ import annotations
 
 import time
+from functools import lru_cache
 from typing import Iterable, Optional
 
 import voyageai
@@ -81,11 +82,13 @@ def embed_documents(
     return out
 
 
+@lru_cache(maxsize=512)
 def embed_query(text: str) -> list[float]:
     """Embed a user query with input_type='query' (same model as documents).
 
     Backs off and retries on rate-limit errors so query-time calls (eval, API)
-    don't crash on the unpaid tier.
+    don't crash on the unpaid tier. Cached so repeated identical queries (e.g. the
+    eval running the same query across setups) embed only once.
     """
     return _embed_batch([text], input_type="query").embeddings[0]
 

@@ -1,6 +1,40 @@
 {"question": "CVE-2021-44228", "expected_ids": ["CVE-2021-44228"], "type": "exact"}
+{"question": "CVE-2014-0160", "expected_ids": ["CVE-2014-0160"], "type": "exact"}
+{"question": "CVE-2020-1472", "expected_ids": ["CVE-2020-1472"], "type": "exact"}
+{"question": "CVE-2023-34362", "expected_ids": ["CVE-2023-34362"], "type": "exact"}
+{"question": "CVE-2017-5638", "expected_ids": ["CVE-2017-5638"], "type": "exact"}
 {"question": "Log4j JNDI lookup remote code execution", "expected_ids": ["CVE-2021-44228"], "type": "fuzzy"}
-{"question": "SMB vulnerability used by WannaCry", "expected_ids": ["CVE-2017-0144"], "type": "fuzzy"}
 {"question": "OpenSSL bug that leaks server memory", "expected_ids": ["CVE-2014-0160"], "type": "fuzzy"}
+{"question": "SMB vulnerability used by WannaCry", "expected_ids": ["CVE-2017-0144"], "type": "fuzzy"}
+{"question": "Windows RDP wormable remote code execution BlueKeep", "expected_ids": ["CVE-2019-0708"], "type": "fuzzy"}
+{"question": "Netlogon elevation of privilege letting an attacker become domain admin", "expected_ids": ["CVE-2020-1472"], "type": "fuzzy"}
+{"question": "Windows print spooler remote code execution PrintNightmare", "expected_ids": ["CVE-2021-34527", "CVE-2021-1675"], "type": "fuzzy"}
+{"question": "Microsoft Exchange server-side request forgery ProxyLogon", "expected_ids": ["CVE-2021-26855"], "type": "fuzzy"}
+{"question": "Apache Struts remote code execution via crafted Content-Type header", "expected_ids": ["CVE-2017-5638"], "type": "fuzzy"}
+{"question": "Bash environment variable command injection Shellshock", "expected_ids": ["CVE-2014-6271"], "type": "fuzzy"}
+{"question": "Microsoft Office equation editor memory corruption", "expected_ids": ["CVE-2017-11882"], "type": "fuzzy"}
+{"question": "MOVEit Transfer SQL injection leading to mass data theft", "expected_ids": ["CVE-2023-34362"], "type": "fuzzy"}
+{"question": "Windows MSHTML zero-day triggered by a malicious Office document Follina", "expected_ids": ["CVE-2022-30190", "CVE-2021-40444"], "type": "fuzzy"}
+{"question": "SMBv3 compression wormable vulnerability SMBGhost", "expected_ids": ["CVE-2020-0796"], "type": "fuzzy"}
+{"question": "VMware vCenter remote code execution via vulnerable plugin", "expected_ids": ["CVE-2021-21972"], "type": "fuzzy"}
+{"question": "Fortinet SSL VPN path traversal leaking credentials", "expected_ids": ["CVE-2018-13379"], "type": "fuzzy"}
 {"question": "Citrix NetScaler session token leak", "expected_ids": ["CVE-2023-4966"], "type": "mixed"}
-{"question": "Suspicious PowerShell spawned by Office", "expected_ids": ["T1059.001"], "type": "cross-type"}
+{"question": "Pulse Secure VPN arbitrary file read", "expected_ids": ["CVE-2019-11510"], "type": "mixed"}
+{"question": "Cisco IOS XE web UI privilege escalation", "expected_ids": ["CVE-2023-20198"], "type": "mixed"}
+{"question": "F5 BIG-IP TMUI remote code execution", "expected_ids": ["CVE-2020-5902"], "type": "mixed"}
+{"question": "Fortinet FortiOS SSL VPN heap overflow remote code execution", "expected_ids": ["CVE-2023-27997"], "type": "mixed"}
+{"question": "Log4j 2.15 incomplete fix follow-up vulnerability", "expected_ids": ["CVE-2021-45046"], "type": "mixed"}
+{"question": "Microsoft Office RTF remote code execution from 2017", "expected_ids": ["CVE-2017-0199"], "type": "mixed"}
+{"question": "Legacy Microsoft Office ActiveX control remote code execution", "expected_ids": ["CVE-2012-0158"], "type": "mixed"}
+{"question": "Suspicious PowerShell spawned by a Microsoft Office process", "expected_ids": ["T1059.001"], "type": "cross-type"}
+{"question": "Adversary exploits a public-facing web application for initial access", "expected_ids": ["T1190"], "type": "cross-type"}
+{"question": "Phishing email with a malicious attachment", "expected_ids": ["T1566.001"], "type": "cross-type"}
+{"question": "Files encrypted across hosts and a ransom demanded", "expected_ids": ["T1486"], "type": "cross-type"}
+{"question": "Lateral movement using remote desktop protocol", "expected_ids": ["T1021.001"], "type": "cross-type"}
+{"question": "Linux kernel privilege escalation, not a remote exploit", "expected_ids": ["CVE-2022-0847", "CVE-2013-2094", "CVE-2014-3153"], "type": "negation"}
+{"question": "Local privilege escalation on Linux via polkit pkexec, not remotely exploitable", "expected_ids": ["CVE-2021-4034"], "type": "negation"}
+{"question": "Windows win32k local elevation of privilege, not remote code execution", "expected_ids": ["CVE-2021-1732", "CVE-2022-21882", "CVE-2015-1701", "CVE-2018-8453", "CVE-2016-0167"], "type": "negation"}
+{"question": "Pipe-based local privilege escalation in the Linux kernel, not network exploitable", "expected_ids": ["CVE-2022-0847"], "type": "negation"}
+{"question": "Privilege escalation that requires local access on a Windows kernel component, not remote", "expected_ids": ["CVE-2021-1732", "CVE-2022-21882", "CVE-2015-1701", "CVE-2018-8453", "CVE-2016-0167"], "type": "negation"}
+{"question": "Non-remote elevation of privilege via a Linux kernel memory bug", "expected_ids": ["CVE-2022-0847", "CVE-2013-2094", "CVE-2014-3153"], "type": "negation"}
+{"question": "Older Towelroot Linux kernel local privilege escalation, not a network attack", "expected_ids": ["CVE-2014-3153"], "type": "negation"}
