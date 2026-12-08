@@ -15,3 +15,5 @@ class RetrievedDoc:
     embed_text: str
     # Full source doc fields for downstream rerank / generation / citation.
     source: Optional[dict] = None
+    # Set by the reranker (Voyage rerank-2.5 relevance score) when applied.
+    rerank_score: Optional[float] = None
