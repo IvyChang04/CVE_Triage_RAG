@@ -52,7 +52,14 @@ def main() -> None:
     elif args.source == "nvd":
         _run_nvd(args.limit)
     elif args.source == "attack":
-        raise NotImplementedError("Phase 3: run ATT&CK ingest")
+        from app.ingest.attack import load_attack
+
+        s = load_attack()
+        print(
+            f"ATT&CK: {s['total']} techniques, {s['upserted']} new, "
+            f"{s['matched']} updated, {s['skipped']} skipped (revoked/deprecated/non-technique)"
+        )
+        print("Run `python -m app.embed.run --throttle` to embed the new techniques.")
 
 
 if __name__ == "__main__":
