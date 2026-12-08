@@ -6,10 +6,13 @@ CORS: allow only the GitHub Pages origin. Per-IP rate limiting is added before d
 from __future__ import annotations
 
 import logging
+import time
+from collections import defaultdict, deque
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.generate.answer import triage as run_triage
@@ -19,6 +22,34 @@ logger = logging.getLogger("cve_triage.api")
 app = FastAPI(title="CVE Triage RAG", version="0.1.0")
 
 ALLOWED_ORIGINS = ["https://ivychang04.github.io"]
+
+# Per-IP rate limit on /triage (protects the LLM budget). In-memory, so it is
+# per-instance -- fine for a scale-to-zero demo; pair with a hard LLM spend cap.
+RATE_LIMIT = 10        # requests
+RATE_WINDOW = 60.0     # seconds
+_hits: dict[str, deque] = defaultdict(deque)
+
+
+def _client_ip(request: Request) -> str:
+    # Cloud Run sets X-Forwarded-For: "<client>, <proxies...>".
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+@app.middleware("http")
+async def rate_limit(request: Request, call_next):
+    if request.url.path == "/triage":
+        ip = _client_ip(request)
+        now = time.monotonic()
+        dq = _hits[ip]
+        while dq and dq[0] < now - RATE_WINDOW:
+            dq.popleft()
+        if len(dq) >= RATE_LIMIT:
+            return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Try again shortly."})
+        dq.append(now)
+    return await call_next(request)
 
 # Shown in the UI per NVD terms: this product uses NVD data but is not endorsed by NVD.
 NVD_ATTRIBUTION = (

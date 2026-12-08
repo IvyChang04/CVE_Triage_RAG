@@ -45,6 +45,8 @@ def test_triage_happy_path(monkeypatch):
 
 
 def test_triage_error_is_502_without_leaking(monkeypatch):
+    api._hits.clear()
+
     def boom(*a, **k):
         raise RuntimeError("mongodb connection string secret-xyz")
 
@@ -52,3 +54,14 @@ def test_triage_error_is_502_without_leaking(monkeypatch):
     r = client.post("/triage", json={"query": "anything"})
     assert r.status_code == 502
     assert "secret-xyz" not in r.text  # internals/secrets must not leak
+
+
+def test_rate_limit_returns_429(monkeypatch):
+    api._hits.clear()
+    monkeypatch.setattr(api, "run_triage", lambda q, **k: {
+        "answer": "ok", "no_match": False, "top_score": 0.9, "citations": [], "sources": []})
+    codes = [client.post("/triage", json={"query": "x"}).status_code
+             for _ in range(api.RATE_LIMIT + 1)]
+    assert codes[:api.RATE_LIMIT] == [200] * api.RATE_LIMIT
+    assert codes[-1] == 429
+    api._hits.clear()
