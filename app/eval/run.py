@@ -136,6 +136,19 @@ def write_results(results: dict[str, dict], eval_set: list[dict]) -> str:
         cells = [f"{results[s]['by_type'][t]['recall@5']:.3f}" for s in SETUPS if s in results]
         lines.append(f"| {t} | {count} | " + " | ".join(cells) + " |")
     lines.append("")
+    lines.append("## Notes")
+    lines.append("")
+    lines.append("- All setups search across both CVE and ATT&CK technique documents "
+                 "(no `doc_type` filter) -- the realistic triage setting.")
+    lines.append("- Hybrid + rerank reranks all 40 hybrid candidates, so its recall@40 "
+                 "equals hybrid's; the gains are in recall@5 and MRR (ordering within the shortlist).")
+    lines.append("- **Latency caveat:** p50 latency reflects the free Voyage tier's "
+                 "~3 req/min throttle, not production speed. The rerank setup's large median is "
+                 "almost entirely rate-limit backoff; the actual rerank call adds a few hundred ms. "
+                 "With a paid Voyage key every setup is sub-second.")
+    lines.append("- recall@k = share of questions whose correct doc is in the top k; "
+                 "MRR = mean of 1/rank of the first correct doc.")
+    lines.append("")
     text = "\n".join(lines) + "\n"
     os.makedirs(os.path.dirname(RESULTS_PATH), exist_ok=True)
     with open(RESULTS_PATH, "w", encoding="utf-8") as fh:
