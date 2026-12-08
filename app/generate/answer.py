@@ -124,6 +124,23 @@ def triage(
     hits = search_and_rerank(query, k=k, candidates=candidates, doc_type=doc_type)
     top = hits[0].rerank_score if hits else None
     if not hits or (top is not None and top < config.RERANK_NO_MATCH_THRESHOLD):
-        return {"answer": _NO_MATCH, "citations": [], "no_match": True, "top_score": top}
+        return {"answer": _NO_MATCH, "citations": [], "no_match": True,
+                "top_score": top, "sources": []}
 
-    return {**generate_triage(query, hits), "top_score": top}
+    return {**generate_triage(query, hits), "top_score": top, "sources": _sources(hits)}
+
+
+def _sources(hits: list[RetrievedDoc]) -> list[dict]:
+    """Lightweight per-hit detail for the UI/citations panel."""
+    out = []
+    for h in hits:
+        src = h.source or {}
+        out.append({
+            "id": _doc_id(h),
+            "doc_type": h.doc_type,
+            "name": src.get("vulnerability_name") or src.get("name"),
+            "severity": src.get("severity"),
+            "cvss_score": src.get("cvss_score"),
+            "rerank_score": h.rerank_score,
+        })
+    return out
