@@ -173,11 +173,43 @@ python -m app.embed.run --throttle          # build embeddings (--throttle for t
 python -m app.eval.run --setup all          # retrieval eval -> docs/eval_results.md
 python -m app.sync                           # one daily-sync pass
 uvicorn app.api:app --reload                 # API: POST /triage {"query": "..."}
+python -m app.cli "<query>"                   # query from the terminal (see below)
 ```
 
 > **Free Voyage tier note:** without a payment method, Voyage is capped at ~3 requests/min
 > and 10K tokens/min, so bulk embedding and the eval are slow (use `--throttle`). Adding a
 > card lifts the throttle while keeping embeddings within the free 200M-token allowance.
+
+## Querying from the terminal
+
+Activate the venv first (`source .venv/bin/activate`).
+
+**CLI** — `python -m app.cli`:
+
+```bash
+python -m app.cli "web logs show JNDI lookups to external LDAP via Log4j"  # full cited triage (LLM)
+python -m app.cli -r "OpenSSL bug that leaks server memory"                # retrieve only (no LLM)
+python -m app.cli -r --method keyword "CVE-2021-44228"                     # one layer: vector|keyword|hybrid|rerank
+python -m app.cli -t technique -r "powershell spawned by office"           # -t doc_type, -k top-k, -c candidates
+```
+
+**Raw Python** — the retrieval functions return typed results:
+
+```bash
+python -c "from app.generate.answer import triage; print(triage('zerologon')['answer'])"
+```
+
+**curl the live API** (no venv needed):
+
+```bash
+curl -s -X POST https://cve-triage-api-rpwuzx5hka-uc.a.run.app/triage \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"Citrix NetScaler session token leak"}' | python3 -m json.tool
+```
+
+The CLI and raw Python run the pipeline locally; curl runs it on Cloud Run. Use
+`--method keyword` or `-r` to stay fast and free while exploring — any layer that embeds
+the query (`vector`/`hybrid`/`rerank`) is throttled on the unpaid Voyage tier.
 
 ---
 
