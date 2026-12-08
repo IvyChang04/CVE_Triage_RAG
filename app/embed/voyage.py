@@ -29,16 +29,36 @@ def _chunks(items: list, size: int = config.EMBED_BATCH_SIZE):
         yield items[i : i + size]
 
 
-def _embed_batch(texts: list[str], *, input_type: str = "document", max_retries: int = 6):
+def _embed_batch(texts: list[str], *, input_type: str = "document", max_retries: int = 8):
     """Embed one batch, backing off on a rate-limit error (unpaid tiers)."""
     for attempt in range(max_retries):
         try:
             return _vo().embed(texts, model=config.EMBED_MODEL, input_type=input_type)
         except Exception as exc:  # noqa: BLE001
             if "RateLimit" in type(exc).__name__ and attempt < max_retries - 1:
-                time.sleep(21)  # unpaid tier is ~3 req/min
+                time.sleep(30)  # unpaid tier is ~3 req/min, 10K tokens/min
                 continue
             raise
+
+
+def _estimate_tokens(text: str) -> int:
+    return max(1, len(text) // 4)  # rough chars-per-token heuristic
+
+
+def _token_chunks(items: list, *, max_tokens: int, max_count: int):
+    """Greedily pack (id, text, hash) tuples into batches under a token budget,
+    so long docs get small batches and no single request exceeds the budget."""
+    batch: list = []
+    tokens = 0
+    for item in items:
+        est = _estimate_tokens(item[1])
+        if batch and (tokens + est > max_tokens or len(batch) >= max_count):
+            yield batch
+            batch, tokens = [], 0
+        batch.append(item)
+        tokens += est
+    if batch:
+        yield batch
 
 
 def embed_documents(
@@ -76,6 +96,7 @@ def sync_embeddings(
     cwe_names: Optional[dict] = None,
     limit: Optional[int] = None,
     batch_size: Optional[int] = None,
+    max_batch_tokens: Optional[int] = None,
     target_tpm: Optional[int] = None,
     min_interval: float = 0.0,
     verbose: bool = True,
@@ -114,7 +135,10 @@ def sync_embeddings(
     # 3-5. Embed and write per batch so progress persists (a later run's hash
     # check then skips docs already done -- safe under throttling / interruption).
     bsize = batch_size or config.EMBED_BATCH_SIZE
-    batches = list(_chunks(to_embed, bsize))
+    if max_batch_tokens:
+        batches = list(_token_chunks(to_embed, max_tokens=max_batch_tokens, max_count=bsize))
+    else:
+        batches = list(_chunks(to_embed, bsize))
     done = 0
     for i, batch in enumerate(batches):
         resp = _embed_batch([t for (_, t, _) in batch])

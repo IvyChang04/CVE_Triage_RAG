@@ -27,10 +27,12 @@ def main() -> None:
     cwe_names = load_cwe_names(refresh=args.refresh_cwe)
     print(f"CWE lookup: {len(cwe_names)} names")
 
-    # Throttled: modest batches, adaptive pacing to ~8.5K TPM, >=21s between
-    # requests (< 3 req/min). Expect ~1h for the full set on an unpaid account.
+    # Throttled: token-budgeted batches (<=7K tokens/request so no single request
+    # exceeds the 10K TPM cap), adaptive pacing to ~8.5K TPM, >=21s between requests.
     throttle = (
-        dict(batch_size=24, target_tpm=8500, min_interval=21.0) if args.throttle else {}
+        dict(batch_size=64, max_batch_tokens=7000, target_tpm=8500, min_interval=21.0)
+        if args.throttle
+        else {}
     )
     result = sync_embeddings(cwe_names=cwe_names, limit=args.limit, **throttle)
     print(f"Embeddings: {result['re_embedded']}/{result['total']} (re)embedded")
