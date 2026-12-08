@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CVE Triage RAG</title>
+  <meta name="description" content="Defensive security triage over CISA KEV + NVD + MITRE ATT&CK with hybrid search and reranking." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>CVE Triage RAG</h1>
+      <p class="tagline">Paste an alert, a log snippet, or a CVE ID. It retrieves related CVEs (CISA KEV + NVD) and MITRE ATT&amp;CK techniques with hybrid search + reranking, then writes a cited, defensive triage summary.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="controls">
+      <label class="field">
+        <span>API endpoint <small>(leave blank for demo/sample mode)</small></span>
+        <input id="apiUrl" type="url" placeholder="https://your-cloud-run-url" autocomplete="off" />
+      </label>
+      <label class="checkbox">
+        <input id="demoMode" type="checkbox" />
+        <span>Demo mode — use precomputed sample results</span>
+      </label>
+    </section>
+
+    <section>
+      <p class="label">Try a sample query</p>
+      <div id="chips" class="chips"></div>
+    </section>
+
+    <form id="triageForm" class="query-box">
+      <textarea id="query" rows="3" placeholder="e.g. Our web server logs show JNDI lookups to an external LDAP server via Log4j"></textarea>
+      <div class="actions">
+        <button id="submitBtn" type="submit">Triage</button>
+        <span id="modeNote" class="mode-note"></span>
+      </div>
+    </form>
+
+    <section id="status" class="status" hidden></section>
+
+    <section id="results" class="results" hidden>
+      <div id="resultMeta" class="result-meta"></div>
+      <article id="answer" class="answer"></article>
+      <div id="sources"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>This product uses data from the NVD API but is not endorsed or certified by the NVD.
+       ATT&amp;CK&reg; and CWE&trade; are trademarks of The MITRE Corporation.
+       Defensive triage only — no exploit content.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

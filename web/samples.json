@@ -1,0 +1,468 @@
+{
+  "samples": [
+    {
+      "query": "Our web server logs show JNDI lookups to an external LDAP server via Log4j",
+      "result": {
+        "query": "Our web server logs show JNDI lookups to an external LDAP server via Log4j",
+        "answer": "# Triage Summary: JNDI Lookups to External LDAP via Log4j\n\n**Assessment:** The log pattern matches the exploitation pattern described in CVE-2021-44228. Treat this as a likely active exploitation attempt until you confirm otherwise.\n\n## 1. Issue and Affected Products\n- **CVE-2021-44228** affects Apache Log4j2 2.0-beta9 through 2.15.0 (excluding the security releases 2.12.2, 2.12.3, and 2.3.1). JNDI lookups can load attacker-controlled code from LDAP endpoints when message lookup substitution is enabled. The issue is specific to log4j-core, not log4net, log4cxx, or other Apache Logging Services projects (CVE-2021-44228).\n- **CVE-2021-45046** is a follow-on issue. The fix in 2.15.0 was incomplete in certain non-default configurations (Pattern Layout with Context Lookup or Thread Context Map patterns), so systems on 2.15.0 are still affected (CVE-2021-45046).\n\n## 2. Severity and Impact\n- **CVE-2021-44228:** CRITICAL, CVSS 10.0. Known ransomware use (CVE-2021-44228).\n- **CVE-2021-45046:** CRITICAL, CVSS 9.0. Can lead to information leak and remote code execution in some environments, and local code execution in all environments. Known ransomware use (CVE-2021-45046).\n\n## 3. Mitigation and Remediation\n- **Patch:** Upgrade log4j-core to 2.16.0 (Java 8) or 2.12.2 (Java 7). Version 2.16.0 removes message lookup support and disables JNDI by default (CVE-2021-45046, CVE-2021-44228). CISA's required action is to apply updates or remove affected assets from the network (CVE-2021-44228).\n- **Interim measures:** Mitigations from CISA's recommended list (linked in CVE-2021-44228) are acceptable only until updates are applied.\n- **Locate all instances:** Inventory every Log4j2 deployment, including embedded copies inside applications and containers. The context does not cover this in detail, so verify with your asset and software inventory tooling.\n- **Investigate the log hits:**\n  - Identify the source IPs and the target LDAP hosts.\n  - Check the web server for outbound LDAP or DNS connections to the external host, which would indicate the lookup was resolved.\n  - Look for unexpected child processes, new files, or class loading from the web server process after the requests.\n  - Review the Log4j version on the affected host. Hosts on 2.15.0 may still be exposed per CVE-2021-45046.\n  - If there is evidence of successful callbacks, treat the host as compromised and follow your incident response process.\n\n## 4. ATT&CK Techniques\nNo MITRE ATT&CK technique documents were retrieved for this query, so I can't map detection or response techniques from the provided context. Map the activity to ATT&CK using your own reference material.\n\n## Other Retrieved Documents\nThe following were retrieved but do not concern Log4j. Review them only if these products are present in your environment:\n- **CVE-2025-42884** (SAP NetWeaver): unauthenticated JNDI property injection, MEDIUM, CVSS 6.5.\n- **CVE-2026-134624** (N-able MailAssure): SSRF via LDAP sync check, HIGH, CVSS 8.7.\n- **CVE-2021-35247** (SolarWinds Serv-U): LDAP login input validation, MEDIUM, CVSS 4.3.",
+        "citations": [
+          "CVE-2021-44228",
+          "CVE-2025-42884",
+          "CVE-2021-45046",
+          "CVE-2026-134624",
+          "CVE-2021-35247"
+        ],
+        "no_match": false,
+        "top_score": 0.677357017993927,
+        "sources": [
+          {
+            "id": "CVE-2021-44228",
+            "doc_type": "cve",
+            "name": "Apache Log4j2 Remote Code Execution Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 10.0,
+            "rerank_score": 0.677357017993927
+          },
+          {
+            "id": "CVE-2025-42884",
+            "doc_type": "cve",
+            "name": "SAP NetWeaver Improper Neutralization of Special Elements in Data Query Logic Vulnerability",
+            "severity": "MEDIUM",
+            "cvss_score": 6.5,
+            "rerank_score": 0.4506883919239044
+          },
+          {
+            "id": "CVE-2021-45046",
+            "doc_type": "cve",
+            "name": "Apache Log4j2 Deserialization of Untrusted Data Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.0,
+            "rerank_score": 0.40294742584228516
+          },
+          {
+            "id": "CVE-2026-134624",
+            "doc_type": "cve",
+            "name": "N-able MailAssure (SpamExperts) Server-Side Request Forgery (SSRF) Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.7,
+            "rerank_score": 0.38011524081230164
+          },
+          {
+            "id": "CVE-2021-35247",
+            "doc_type": "cve",
+            "name": "SolarWinds Serv-U Improper Input Validation Vulnerability",
+            "severity": "MEDIUM",
+            "cvss_score": 4.3,
+            "rerank_score": 0.3259883224964142
+          }
+        ]
+      }
+    },
+    {
+      "query": "OpenSSL bug that leaks server memory",
+      "result": {
+        "query": "OpenSSL bug that leaks server memory",
+        "answer": "**Triage summary: likely CVE-2014-0160 (Heartbleed)**\n\n**1. Issue and affected products**\nThe query most closely matches CVE-2014-0160, an OpenSSL information disclosure flaw. The TLS and DTLS Heartbeat Extension handling in OpenSSL 1.0.1 before 1.0.1g does not properly validate packets, allowing a remote, unauthenticated attacker to read process memory through a buffer over-read (CVE-2014-0160). The context says this can expose sensitive data such as private keys. The fix is in 1.0.1g. Other OpenSSL versions are not named in the retrieved context, so I can't confirm their status. Confirm the OpenSSL version on each system, and check whether it is a 1.0.1 build earlier than 1.0.1g.\n\n**2. Severity and impact**\n- Severity: HIGH, CVSS 7.5 (CVE-2014-0160).\n- Impact: remote memory disclosure, including possible exposure of private keys. Treat any exposed server as potentially compromised for key material.\n- Known ransomware use: Unknown (CVE-2014-0160).\n\n**3. Mitigation and remediation**\n- Upgrade affected OpenSSL 1.0.1 builds to 1.0.1g or later, following vendor instructions (CVE-2014-0160).\n- Because the flaw can expose private keys, assume keys may have been exposed on any vulnerable, internet-facing server. Reissue and replace certificates and private keys, then revoke the old certificates. Patching alone does not remove prior exposure. This step is my recommendation based on the key-disclosure impact described in CVE-2014-0160.\n- Restart or reload services that link OpenSSL so the patched library is actually in use.\n- Prioritize internet-facing TLS endpoints and inventory where OpenSSL is embedded, including appliances and third-party software that bundle it. The retrieved context does not cover these.\n\n**4. ATT&CK techniques**\nNo ATT&CK technique documents were retrieved, so I cannot map this to specific technique IDs from the provided context.\n\n**Other retrieved documents**\nNone of the other retrieved CVEs concern OpenSSL. CVE-2025-14847 (MongoDB) describes a similar class of issue, an unauthenticated read of uninitialized heap memory. It is a different product and should be triaged separately if MongoDB is in your environment. The Cisco, MRLG, and Cisco ASA/FTD entries are unrelated to this query.",
+        "citations": [
+          "CVE-2014-0160",
+          "CVE-2018-0158",
+          "CVE-2014-3931",
+          "CVE-2025-14847",
+          "CVE-2026-20349"
+        ],
+        "no_match": false,
+        "top_score": 0.7891032099723816,
+        "sources": [
+          {
+            "id": "CVE-2014-0160",
+            "doc_type": "cve",
+            "name": "OpenSSL Information Disclosure Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "rerank_score": 0.7891032099723816
+          },
+          {
+            "id": "CVE-2018-0158",
+            "doc_type": "cve",
+            "name": "Cisco IOS and XE Software Internet Key Exchange Memory Leak Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.6,
+            "rerank_score": 0.5818477272987366
+          },
+          {
+            "id": "CVE-2014-3931",
+            "doc_type": "cve",
+            "name": "Multi-Router Looking Glass (MRLG) Buffer Overflow Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.43470415472984314
+          },
+          {
+            "id": "CVE-2025-14847",
+            "doc_type": "cve",
+            "name": "MongoDB and MongoDB Server Improper Handling of Length Parameter Inconsistency Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "rerank_score": 0.42796409130096436
+          },
+          {
+            "id": "CVE-2026-20349",
+            "doc_type": "cve",
+            "name": "Cisco Secure Firewall Adaptive Security Appliance (ASA) and Secure Firewall Threat Defense (FTD) Heap Inspection Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.6,
+            "rerank_score": 0.41720104217529297
+          }
+        ]
+      }
+    },
+    {
+      "query": "SMB vulnerability used by WannaCry",
+      "result": {
+        "query": "SMB vulnerability used by WannaCry",
+        "answer": "## Triage Summary: SMBv1 Remote Code Execution (CVE-2017-0143/0144/0145/0146/0148)\n\n**1. Issue and affected products**\nFive related CVEs affect the SMBv1 server in Microsoft Windows. Each allows a remote attacker to execute arbitrary code via crafted packets (CVE-2017-0143, CVE-2017-0144, CVE-2017-0145, CVE-2017-0146, CVE-2017-0148). Each is tracked as a distinct vulnerability. The retrieved documents list these affected products:\n- Windows Vista SP2\n- Windows Server 2008 SP2 and R2 SP1\n- Windows 7 SP1\n- Windows 8.1 and Windows RT 8.1\n- Windows Server 2012 (Gold and R2)\n- Windows 10 Gold, 1511, and 1607\n- Windows Server 2016\n\nAll five are CWE-20 (Improper Input Validation).\n\nThe retrieved documents do not mention WannaCry by name. They do state \"Known\" ransomware use for all five CVEs, which is consistent with your alert.\n\n**2. Severity and impact**\n- CVE-2017-0143, CVE-2017-0144, CVE-2017-0145, CVE-2017-0146: HIGH, CVSS 8.8\n- CVE-2017-0148: HIGH, CVSS 8.1\n- Known ransomware use for all five. Remote code execution over SMB on the listed systems is the primary risk.\n\n**3. Mitigation and remediation**\n- **Patch:** The retrieved required action for every CVE is \"Apply updates per vendor instructions.\" Prioritize the affected Windows versions above, especially internet-facing or widely reachable systems.\n- **Inventory:** Identify which hosts run the listed Windows versions and whether SMBv1 is enabled. The retrieved context does not cover detection or configuration steps for this, so confirm them against vendor guidance.\n- **Additional hardening (not in retrieved context, general guidance):** Consider disabling SMBv1 where it is not required and restricting SMB (TCP 445) at network boundaries. Verify these steps against Microsoft's documentation before applying them.\n\n**4. ATT&CK techniques**\nNo MITRE ATT&CK technique documents were retrieved for this query, so I can't map detection or response techniques from the provided context. Consider re-querying with a technique ID or a ransomware/SMB propagation keyword to pull relevant entries.",
+        "citations": [
+          "CVE-2017-0143",
+          "CVE-2017-0146",
+          "CVE-2017-0144",
+          "CVE-2017-0145",
+          "CVE-2017-0148"
+        ],
+        "no_match": false,
+        "top_score": 0.6927739977836609,
+        "sources": [
+          {
+            "id": "CVE-2017-0143",
+            "doc_type": "cve",
+            "name": "Microsoft Windows Server Message Block (SMBv1) Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.8,
+            "rerank_score": 0.6927739977836609
+          },
+          {
+            "id": "CVE-2017-0146",
+            "doc_type": "cve",
+            "name": "Microsoft Windows SMB Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.8,
+            "rerank_score": 0.6853105425834656
+          },
+          {
+            "id": "CVE-2017-0144",
+            "doc_type": "cve",
+            "name": "Microsoft SMBv1 Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.8,
+            "rerank_score": 0.6823797821998596
+          },
+          {
+            "id": "CVE-2017-0145",
+            "doc_type": "cve",
+            "name": "Microsoft SMBv1 Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.8,
+            "rerank_score": 0.6817401647567749
+          },
+          {
+            "id": "CVE-2017-0148",
+            "doc_type": "cve",
+            "name": "Microsoft SMBv1 Server Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.1,
+            "rerank_score": 0.6783790588378906
+          }
+        ]
+      }
+    },
+    {
+      "query": "Citrix NetScaler session token leak",
+      "result": {
+        "query": "Citrix NetScaler session token leak",
+        "answer": "**Triage summary: \"Citrix NetScaler session token leak\"**\n\n**1. Issue and affected products**\n- No retrieved document describes a session token leak by that name. The closest match is CVE-2023-4966, a buffer overflow in NetScaler ADC and NetScaler Gateway that causes sensitive information disclosure when the device is configured as a Gateway (VPN virtual server, ICA Proxy, CVPN, RDP Proxy) or AAA virtual server (CVE-2023-4966). The document does not explicitly say that session tokens are the leaked data, so confirm what was actually disclosed before treating this as a token leak.\n- Other retrieved NetScaler issues, which may be relevant if your exposure overlaps:\n  - CVE-2026-19490: authentication bypass in NetScaler ADC and Gateway, affecting 14.1 through 73.32 and 13.1 through 63.21 (CVE-2026-19490).\n  - CVE-2026-3055: out-of-bounds read in NetScaler ADC and Gateway configured as a SAML IDP, causing memory overread (CVE-2026-3055).\n- CVE-2017-6316 mentions a CGISESSID (or CAKEPHP on CloudBridge) cookie, but it describes remote code execution through that cookie, not a token leak. It affects SD-WAN, CloudBridge, and XenMobile, not NetScaler ADC/Gateway (CVE-2017-6316).\n\n**2. Severity and impact**\n- CVE-2023-4966: CRITICAL, CVSS 9.4. Known ransomware use (CVE-2023-4966).\n- CVE-2026-19490: CRITICAL, CVSS 9.8. Known ransomware use not stated (CVE-2026-19490).\n- CVE-2026-3055: CRITICAL, CVSS 9.8. Known ransomware use not stated (CVE-2026-3055).\n- CVE-2017-6316: CRITICAL, CVSS 9.8. Known ransomware use not stated (CVE-2017-6316).\n\n**3. Mitigation and remediation**\n- Identify which NetScaler ADC/Gateway instances are internet-exposed and which are configured as Gateway, AAA, or SAML IDP. Prioritize these.\n- Apply the vendor mitigations or updates for each CVE, following the vendor instructions referenced in each document.\n- For CVE-2023-4966, the required action is to apply the mitigations and kill all active and persistent sessions per vendor instructions. Treat any session that may have been exposed as compromised, and discontinue use of the product if mitigations are unavailable (CVE-2023-4966).\n- For CVE-2026-19490, apply mitigations per vendor instructions and follow CISA BOD 26-04 guidance for patch prioritization and forensic triage. Evaluate each asset's internet exposure (CVE-2026-19490).\n- For CVE-2026-3055, apply vendor mitigations and follow applicable BOD 22-01 guidance for cloud services (CVE-2026-3055).\n- Review NetScaler logs for unusual authentication activity, session reuse, or anomalous access to Gateway/AAA endpoints. Retrieved documents do not include specific detection signatures, so build these from vendor guidance.\n- Check whether any session tokens have been used from unexpected sources, and invalidate or re-issue them after patching.\n\n**4. ATT&CK techniques**\n- No MITRE ATT&CK technique documents were retrieved for this query, so no technique mappings are provided.\n\n**Gaps:** The retrieved context does not confirm a session token leak, does not give patched version numbers for CVE-2023-4966, and does not include ATT&CK mappings. Confirm the exact vulnerability and affected version with the vendor advisory before acting.",
+        "citations": [
+          "CVE-2017-6316",
+          "CVE-2023-4966",
+          "CVE-2024-8069",
+          "CVE-2026-3055",
+          "CVE-2026-19490"
+        ],
+        "no_match": false,
+        "top_score": 0.6584745645523071,
+        "sources": [
+          {
+            "id": "CVE-2017-6316",
+            "doc_type": "cve",
+            "name": "Citrix Multiple Products Remote Code Execution Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.6584745645523071
+          },
+          {
+            "id": "CVE-2023-4966",
+            "doc_type": "cve",
+            "name": "Citrix NetScaler ADC and NetScaler Gateway Buffer Overflow Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.4,
+            "rerank_score": 0.5207512378692627
+          },
+          {
+            "id": "CVE-2024-8069",
+            "doc_type": "cve",
+            "name": "Citrix Session Recording Deserialization of Untrusted Data Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.0,
+            "rerank_score": 0.5070984363555908
+          },
+          {
+            "id": "CVE-2026-3055",
+            "doc_type": "cve",
+            "name": "Citrix NetScaler Out-of-Bounds Read Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.5043416023254395
+          },
+          {
+            "id": "CVE-2026-19490",
+            "doc_type": "cve",
+            "name": "Citrix NetScaler Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.49840235710144043
+          }
+        ]
+      }
+    },
+    {
+      "query": "Netlogon elevation of privilege letting an attacker become domain admin",
+      "result": {
+        "query": "Netlogon elevation of privilege letting an attacker become domain admin",
+        "answer": "## Triage Summary: Netlogon and Active Directory Privilege Escalation\n\n**1. Issue and affected products**\n- **CVE-2020-1472** is a Microsoft Netlogon elevation of privilege flaw. An attacker who can reach a domain controller over MS-NRPC and establish a vulnerable Netlogon secure channel can obtain domain administrator access. The record notes the attacker does not need to be authenticated (CVE-2020-1472). The context does not list specific affected Windows versions for this CVE.\n- **CVE-2014-6324** is a Kerberos KDC flaw that lets an authenticated domain user gain domain admin privileges through a forged ticket signature. The record lists affected products including Windows Server 2003 SP2, Server 2008 SP2/R2 SP1, Server 2012 Gold/R2, Windows 7 SP1, and Windows 8/8.1 (CVE-2014-6324).\n- **CVE-2021-42287** and **CVE-2021-42278** are both Active Directory Domain Services elevation of privilege issues. The retrieved context gives only generic descriptions and no affected versions for either (CVE-2021-42287, CVE-2021-42278).\n\n**2. Severity and impact**\n- CVE-2020-1472: MEDIUM, CVSS 5.5, with known ransomware use. The score is low relative to the described outcome (domain admin), so prioritize this based on the impact and ransomware association rather than the score alone (CVE-2020-1472).\n- CVE-2014-6324: HIGH, CVSS 8.8. Exploited in the wild per the description. Ransomware use is unknown (CVE-2014-6324).\n- CVE-2021-42287: HIGH, CVSS 7.5, known ransomware use (CVE-2021-42287).\n- CVE-2021-42278: HIGH, CVSS 7.5, known ransomware use (CVE-2021-42278).\n\n**3. Mitigation and remediation**\n- Apply the vendor updates for all four CVEs, as each record states (CVE-2020-1472, CVE-2014-6324, CVE-2021-42287, CVE-2021-42278). Confirm current patch status on all domain controllers first, since these are the primary targets.\n- For CVE-2020-1472, the advisory describes a phased rollout that changes how Netlogon handles secure channel connections. Review the linked guidance on managing secure channel changes and plan for the second-phase update, which Microsoft said would arrive in Q1 2021 (CVE-2020-1472). Monitor the advisory for revisions.\n- Since the retrieved context does not include version-specific guidance for the 2021 AD DS CVEs, check the vendor advisories directly for affected builds before scoping.\n- Treat any finding of unexpected domain admin membership as a potential compromise. Review it as described under T1098.007 below.\n\n**4. Relevant ATT&CK techniques**\n- **T1098.007 (Additional Local or Domain Groups)** applies to the post-exploitation outcome. Attackers who gain domain admin often add accounts to privileged groups for persistence. Detection priorities include:\n  - Changes to local Administrators and domain privileged groups, made via `net group` or `net localgroup`.\n  - Machine accounts added to domain groups, which the technique notes lets the local SYSTEM account gain domain privileges.\n  - Unexpected additions to VPN or Remote Desktop Users groups.\n\nNo retrieved document covered detection signatures for the Netlogon or Kerberos exploitation activity itself, so this summary does not include specific log-based detections for those.",
+        "citations": [
+          "CVE-2020-1472",
+          "CVE-2014-6324",
+          "CVE-2021-42287",
+          "T1098.007",
+          "CVE-2021-42278"
+        ],
+        "no_match": false,
+        "top_score": 0.8867965936660767,
+        "sources": [
+          {
+            "id": "CVE-2020-1472",
+            "doc_type": "cve",
+            "name": "Microsoft Netlogon Privilege Escalation Vulnerability",
+            "severity": "MEDIUM",
+            "cvss_score": 5.5,
+            "rerank_score": 0.8867965936660767
+          },
+          {
+            "id": "CVE-2014-6324",
+            "doc_type": "cve",
+            "name": "Microsoft Kerberos Key Distribution Center (KDC) Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.8,
+            "rerank_score": 0.7716795206069946
+          },
+          {
+            "id": "CVE-2021-42287",
+            "doc_type": "cve",
+            "name": "Microsoft Active Directory Domain Services Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "rerank_score": 0.681663453578949
+          },
+          {
+            "id": "T1098.007",
+            "doc_type": "technique",
+            "name": "Additional Local or Domain Groups",
+            "severity": null,
+            "cvss_score": null,
+            "rerank_score": 0.6594357490539551
+          },
+          {
+            "id": "CVE-2021-42278",
+            "doc_type": "cve",
+            "name": "Microsoft Active Directory Domain Services Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.5,
+            "rerank_score": 0.6576059460639954
+          }
+        ]
+      }
+    },
+    {
+      "query": "MOVEit Transfer SQL injection leading to mass data theft",
+      "result": {
+        "query": "MOVEit Transfer SQL injection leading to mass data theft",
+        "answer": "## Triage Summary: MOVEit Transfer SQL Injection\n\n**1. Issue and affected products**\n- The matching record is **CVE-2023-34362**, an SQL injection in the Progress MOVEit Transfer web application (CWE-89).\n- Affected: all versions before 2021.0.6 (13.0.6), 2021.1.4 (13.1.4), 2022.0.4 (14.0.4), 2022.1.5 (14.1.5), and 2023.0.1 (15.0.1). This includes older unsupported versions (CVE-2023-34362).\n- An unauthenticated attacker can reach the database over HTTP or HTTPS. Depending on the backend (MySQL, Microsoft SQL Server, or Azure SQL), an attacker may infer database structure and contents, and may alter or delete database elements (CVE-2023-34362).\n- The retrieved record does not describe the scale of data theft. The \"mass data theft\" characterization comes from your query, not from the source document.\n\n**2. Severity and impact**\n- CRITICAL, CVSS 9.8 (CVE-2023-34362).\n- Exploited in the wild in May and June 2023 (CVE-2023-34362).\n- Known ransomware use (CVE-2023-34362).\n\n**3. Mitigation and remediation**\n- **Patch now.** Apply the vendor updates to the fixed versions listed above (CVE-2023-34362).\n- **Unsupported or unpatched instances:** Any version below the listed fixed releases is affected, including unsupported ones. These need upgrading to a fixed release, or removal from service (CVE-2023-34362).\n- **Investigate before assuming safety.** Because the flaw was exploited in the wild before patches were broadly applied, check systems that were exposed while unpatched for signs of compromise. Review web and database logs for anomalous requests and unexpected database activity, and check for unauthorized data access or changes. These steps are general practice, not drawn from the retrieved records.\n- **Detection:** No ATT&CK technique documents were retrieved, so I cannot map this to specific techniques from the provided context.\n\n**4. ATT&CK techniques**\n- None retrieved. No MITRE ATT&CK documents were included in the context, so no technique IDs are cited here.\n\n**Related records (not MOVEit)**\nThe other retrieved records are SQL injection flaws in different products. Triage them only if you run these products:\n- CVE-2024-9465: Palo Alto Networks Expedition, CRITICAL (CVSS 9.1), unknown ransomware use. Apply vendor mitigations or discontinue use if none are available.\n- CVE-2025-25257: Fortinet FortiWeb, CRITICAL (CVSS 9.8), unknown ransomware use. Apply vendor mitigations, follow BOD 22-01 guidance for cloud services where applicable, or discontinue use.\n- CVE-2024-9379: Ivanti Cloud Services Appliance, MEDIUM (CVSS 6.5), requires an authenticated admin. Versions before 5.0.2 are affected, and 4.6.x is end-of-life, so remove it or upgrade to 5.0.x or later.\n- CVE-2021-42258: BQE BillQuick Web Suite, CRITICAL (CVSS 9.8), known ransomware use. Versions 2018 through 2021 before 22.0.9.1 are affected. Apply vendor updates.",
+        "citations": [
+          "CVE-2023-34362",
+          "CVE-2024-9465",
+          "CVE-2025-25257",
+          "CVE-2024-9379",
+          "CVE-2021-42258"
+        ],
+        "no_match": false,
+        "top_score": 0.8095334768295288,
+        "sources": [
+          {
+            "id": "CVE-2023-34362",
+            "doc_type": "cve",
+            "name": "Progress MOVEit Transfer SQL Injection Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.8095334768295288
+          },
+          {
+            "id": "CVE-2024-9465",
+            "doc_type": "cve",
+            "name": "Palo Alto Networks Expedition SQL Injection Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.1,
+            "rerank_score": 0.4880088269710541
+          },
+          {
+            "id": "CVE-2025-25257",
+            "doc_type": "cve",
+            "name": "Fortinet FortiWeb SQL Injection Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.4471633732318878
+          },
+          {
+            "id": "CVE-2024-9379",
+            "doc_type": "cve",
+            "name": "Ivanti Cloud Services Appliance (CSA) SQL Injection Vulnerability",
+            "severity": "MEDIUM",
+            "cvss_score": 6.5,
+            "rerank_score": 0.4389967620372772
+          },
+          {
+            "id": "CVE-2021-42258",
+            "doc_type": "cve",
+            "name": "BQE BillQuick Web Suite SQL Injection Vulnerability",
+            "severity": "CRITICAL",
+            "cvss_score": 9.8,
+            "rerank_score": 0.43772223591804504
+          }
+        ]
+      }
+    },
+    {
+      "query": "Suspicious PowerShell spawned by a Microsoft Office process",
+      "result": {
+        "query": "Suspicious PowerShell spawned by a Microsoft Office process",
+        "answer": "**Triage summary: PowerShell spawned by a Microsoft Office process**\n\n**1. Issue**\nA PowerShell child process from an Office parent (e.g., Word, Excel) is a common sign of a malicious document running code. The retrieved context does not match this exact alert to a specific CVE, so treat the root cause as unconfirmed. PowerShell is a Windows scripting environment that adversaries use to run code, discover information, and download payloads, sometimes in memory without touching disk (T1059.001). Office-to-PowerShell chains are associated with spearphishing attachments and Visual Basic macros (T1134.004).\n\nOne retrieved CVE is relevant as a possible initial-access vector. CVE-2017-0199 allows remote code execution via a crafted document in Microsoft Office 2007 SP3, 2010 SP2, 2013 SP1, and 2016, and WordPad. It also affects Windows Vista SP2, Server 2008 SP2, Windows 7 SP1, and 8.1. Confirm whether the affected host runs one of these versions before concluding it is involved.\n\n**2. Severity and impact**\n- CVE-2017-0199: HIGH, CVSS 7.8. Known ransomware use is recorded in the context (CVE-2017-0199).\n- The context does not give a severity for the alert itself. Treat it as high priority until the parent document and payload are verified, because PowerShell execution from Office can enable code execution, discovery, and further payload download (T1059.001).\n\n**3. Mitigation and remediation**\n- **Contain:** Isolate the host and preserve the suspicious document, command line, and process tree for analysis.\n- **Patch:** Apply vendor updates for Microsoft Office and WordPad, and for affected Windows versions, per vendor instructions (CVE-2017-0199).\n- **Check persistence:** Review the Office Test registry keys, `HKEY_CURRENT_USER\\Software\\Microsoft\\Office test\\Special\\Perf` and `HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Office test\\Special\\Perf`. This key is not created by default, so its presence is suspicious. It can load an arbitrary DLL whenever an Office application starts (T1137.002).\n- **Check for parent-PID spoofing:** If the PowerShell process appears to have a parent such as `explorer.exe` but was launched from an Office document, the PPID may have been spoofed to hide the real origin (T1134.004).\n- **Check for proxy execution:** Review use of `SyncAppvPublishingServer.vbs` launched through `wscript.exe`. Adversaries use this signed, legitimate script to proxy PowerShell and evade restrictions (T1216.002).\n- **Detection:** Alert on Office applications spawning `powershell.exe`, `wscript.exe`, or `rundll32.exe`. Review PowerShell logs for encoded or in-memory commands (T1059.001). Also consider blocking Office child-process creation through endpoint controls. This is general defensive guidance, not drawn from the retrieved documents.\n\n**4. Relevant ATT&CK techniques**\n- **T1059.001 (PowerShell, Execution):** Primary technique for the observed behavior.\n- **T1137.002 (Office Test, Persistence):** Check for the Office Test registry key that loads arbitrary DLLs.\n- **T1134.004 (Parent PID Spoofing, Privilege Escalation/Stealth):** Check whether the PPID was forged to hide an Office parent.\n- **T1216.002 (SyncAppvPublishingServer, Stealth):** Check for proxy execution of PowerShell via a signed script.",
+        "citations": [
+          "T1059.001",
+          "CVE-2017-0199",
+          "T1137.002",
+          "T1134.004",
+          "T1216.002"
+        ],
+        "no_match": false,
+        "top_score": 0.5478851199150085,
+        "sources": [
+          {
+            "id": "T1059.001",
+            "doc_type": "technique",
+            "name": "PowerShell",
+            "severity": null,
+            "cvss_score": null,
+            "rerank_score": 0.5478851199150085
+          },
+          {
+            "id": "CVE-2017-0199",
+            "doc_type": "cve",
+            "name": "Microsoft Office and WordPad Remote Code Execution Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.8,
+            "rerank_score": 0.5327504873275757
+          },
+          {
+            "id": "T1137.002",
+            "doc_type": "technique",
+            "name": "Office Test",
+            "severity": null,
+            "cvss_score": null,
+            "rerank_score": 0.5300607681274414
+          },
+          {
+            "id": "T1134.004",
+            "doc_type": "technique",
+            "name": "Parent PID Spoofing",
+            "severity": null,
+            "cvss_score": null,
+            "rerank_score": 0.5176581144332886
+          },
+          {
+            "id": "T1216.002",
+            "doc_type": "technique",
+            "name": "SyncAppvPublishingServer",
+            "severity": null,
+            "cvss_score": null,
+            "rerank_score": 0.5122705698013306
+          }
+        ]
+      }
+    },
+    {
+      "query": "Linux kernel privilege escalation, not a remote exploit",
+      "result": {
+        "query": "Linux kernel privilege escalation, not a remote exploit",
+        "answer": "## Triage Summary: Linux Kernel Local Privilege Escalation\n\n**1. Issue and affected products**\nThe alert concerns local privilege escalation in the Linux kernel. All five retrieved CVEs are kernel flaws that let a local, unprivileged user gain higher privileges. None are remote:\n- **CVE-2022-0847:** Uninitialized `flags` member in the pipe buffer structure (`copy_page_to_iter_pipe`, `push_pipe`). A local user can write to page-cache pages backed by read-only files (CWE-665).\n- **CVE-2021-22600:** Double free in `packet_set_ring()` (`net/packet/af_packet.c`), triggered by crafted syscalls. It can lead to privilege escalation or denial of service (CWE-415).\n- **CVE-2013-2094:** Incorrect integer type in `perf_swevent_init` (`kernel/events/core.c`), exploitable through a crafted `perf_event_open` call. Affects kernels before 3.8.9 (CWE-189).\n- **CVE-2014-3153:** Missing check in `futex_requeue` (`kernel/futex.c`) that allows unsafe waiter modification. Affects kernels through 3.14.5 (CWE-269).\n- **CVE-2023-0386:** OverlayFS uid-mapping flaw when a capable setuid file is copied from a nosuid mount to another mount (CWE-282).\n\nThe retrieved context does not specify fixed versions for CVE-2022-0847 or CVE-2023-0386. It gives a fixed-commit reference only for CVE-2021-22600.\n\n**2. Severity and impact**\n- CVE-2022-0847: HIGH (CVSS 7.8)\n- CVE-2021-22600: MEDIUM (CVSS 6.6)\n- CVE-2013-2094: HIGH (CVSS 8.4)\n- CVE-2014-3153: HIGH (CVSS 7.8)\n- CVE-2023-0386: HIGH (CVSS 7.8)\n\nKnown ransomware use is listed as \"Unknown\" for all five. That does not confirm absence of use. The two older CVEs (2013, 2014) may be less relevant to current kernels, but the context does not confirm whether they are still exposed in your environment.\n\n**3. Mitigation and remediation**\n- **Patch:** Apply kernel updates per vendor instructions for all five CVEs (CVE-2022-0847, CVE-2021-22600, CVE-2013-2094, CVE-2014-3153, CVE-2023-0386).\n- **CVE-2021-22600:** Upgrade past the affected versions, or rebuild the kernel past commit `ec6af094ea28f0f2dda1a6a33b14cd57e36a9755`.\n- **CVE-2023-0386:** Apply vendor mitigations. For cloud services, follow BOD 22-01 guidance. If mitigations are unavailable, the context advises discontinuing use of the product.\n- **Inventory:** Confirm kernel versions across hosts and prioritize systems with multiple local user accounts or shared multi-tenant workloads. The context does not specifically address these, so treat this as general guidance.\n- **Detection:** The retrieved context contains no detection guidance for these CVEs.\n\n**4. ATT&CK techniques**\nNo MITRE ATT&CK technique documents were retrieved, so I cannot map detection or response techniques from the provided context. Once you have ATT&CK mappings for local privilege escalation, I can add them to this summary.",
+        "citations": [
+          "CVE-2022-0847",
+          "CVE-2021-22600",
+          "CVE-2013-2094",
+          "CVE-2014-3153",
+          "CVE-2023-0386"
+        ],
+        "no_match": false,
+        "top_score": 0.8316152691841125,
+        "sources": [
+          {
+            "id": "CVE-2022-0847",
+            "doc_type": "cve",
+            "name": "Linux Kernel Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.8,
+            "rerank_score": 0.8316152691841125
+          },
+          {
+            "id": "CVE-2021-22600",
+            "doc_type": "cve",
+            "name": "Linux Kernel Privilege Escalation Vulnerability",
+            "severity": "MEDIUM",
+            "cvss_score": 6.6,
+            "rerank_score": 0.8312528133392334
+          },
+          {
+            "id": "CVE-2013-2094",
+            "doc_type": "cve",
+            "name": "Linux Kernel Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 8.4,
+            "rerank_score": 0.8237158060073853
+          },
+          {
+            "id": "CVE-2014-3153",
+            "doc_type": "cve",
+            "name": "Linux Kernel Privilege Escalation Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.8,
+            "rerank_score": 0.8199170231819153
+          },
+          {
+            "id": "CVE-2023-0386",
+            "doc_type": "cve",
+            "name": "Linux Kernel Improper Ownership Management Vulnerability",
+            "severity": "HIGH",
+            "cvss_score": 7.8,
+            "rerank_score": 0.814138650894165
+          }
+        ]
+      }
+    }
+  ]
+}
