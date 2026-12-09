@@ -211,6 +211,35 @@ The CLI and raw Python run the pipeline locally; curl runs it on Cloud Run. Use
 `--method keyword` or `-r` to stay fast and free while exploring — any layer that embeds
 the query (`vector`/`hybrid`/`rerank`) is throttled on the unpaid Voyage tier.
 
+### Reading the sources
+
+Each triage answer lists the documents it was grounded in. A line looks like:
+
+```
+CVE-2021-44228     CRITICAL  rerank=0.912  Apache Log4j2 RCE
+└─ doc id          severity  relevance     name / title
+```
+
+- **doc id** — `cve_id` for CVEs, `Txxxx` for ATT&CK techniques. These are what the LLM
+  cites inline in the summary.
+- **severity** — CVSS severity for CVEs (`CRITICAL`/`HIGH`/…); `technique` for ATT&CK docs.
+- **`rerank=`** — the **cross-encoder relevance score (0–1)** from `rerank-2.5` for *this
+  query*, not an intrinsic property of the doc. Higher = more relevant; the list is sorted
+  by it. The same score drives the **no-match gate**: if the top document scores below
+  `0.30` ([`RERANK_NO_MATCH_THRESHOLD`](app/config.py)), the pipeline returns "no match"
+  and skips the LLM entirely.
+
+| `rerank=` | Meaning |
+| --- | --- |
+| ≥ 0.85 | Strong, confident match |
+| 0.40 – 0.60 | Plausible / related, looser fit |
+| 0.30 – 0.35 | Just cleared the no-match gate — weak |
+| < 0.30 (top doc) | No answer shown; `no_match` triggers, LLM is skipped |
+
+> In `--retrieve-only` mode the leading number is the raw retrieval score instead
+> (vector similarity, BM25, or RRF depending on `--method`) — a different scale, not
+> comparable to the rerank score.
+
 ---
 
 ## Operations
